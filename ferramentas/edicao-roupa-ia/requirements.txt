@@ -1,0 +1,13 @@
+# Núcleo — obrigatório
+numpy>=1.24
+opencv-python>=4.8        # em servidor sem tela, troque por opencv-python-headless
+Pillow>=10.0
+tifffile>=2023.7          # leitura/escrita de TIFF 16 bits com perfil ICC
+requests>=2.31
+
+# Segmentação automática da roupa (modo padrão --modo-mascara mediapipe)
+mediapipe>=0.10
+
+# Opcional — só para --modo-mascara sam
+# torch>=2.0
+# segment-anything>=1.0
