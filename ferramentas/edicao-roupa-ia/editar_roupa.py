@@ -86,10 +86,15 @@ PROMPT_JAQUETA = (
 )
 
 # Usado só pela Stability, que aceita prompt negativo.
+# "tattoo" está aqui por experiência real: quando a camiseta sai mais justa
+# que a peça original, o modelo precisa inventar o que aparece entre braço e
+# tronco — e costuma inventar um braço tatuado.
 NEGATIVO_CAMISETA = ("polo collar, buttons, placket, stripes, heather texture, "
-                     "pattern, logo, print, text, wrinkled graphic")
+                     "pattern, logo, print, text, wrinkled graphic, tattoo, "
+                     "tattoos, ink, body art, bare skin, outline, seam")
 NEGATIVO_JAQUETA = ("closed jacket, zipper, leather shine, logo, print, text, "
-                    "distorted hands, extra arms, changed face")
+                    "distorted hands, extra arms, changed face, tattoo, tattoos, "
+                    "ink, body art, outline, seam")
 
 
 # ----------------------------------------------------------------------------
@@ -371,7 +376,7 @@ def principal() -> None:
     analisador.add_argument("--feather", type=int, default=3,
                             help="Raio da borda suave, em pixels. A rampa é "
                                  "construída para DENTRO da máscara.")
-    analisador.add_argument("--crescer-mascara", type=int, default=5,
+    analisador.add_argument("--crescer-mascara", type=int, default=0,
                             help="grow_mask da Stability (0 a 20).")
     analisador.add_argument("--casar-grao", action="store_true",
                             help="Reinjeta granulação casada com o original "

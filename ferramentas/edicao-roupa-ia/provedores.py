@@ -205,9 +205,19 @@ def gerar_stability(imagem_png: bytes, mascara_png: bytes, prompt: str,
         if prompt_negativo:
             campos["negative_prompt"] = prompt_negativo
 
-        resposta = _com_retentativa(lambda: requests.post(
-            ENDPOINT_STABILITY, headers=cabecalhos, files=arquivos,
-            data=campos, timeout=TEMPO_LIMITE))
+        try:
+            resposta = _com_retentativa(lambda: requests.post(
+                ENDPOINT_STABILITY, headers=cabecalhos, files=arquivos,
+                data=campos, timeout=TEMPO_LIMITE))
+        except ErroProvedor as erro:
+            # Cada chamada é cobrada. Se já temos imagens pagas, NUNCA as
+            # descartamos por causa de uma falha posterior (ex.: crédito
+            # acabou no meio): devolvemos o que chegou e avisamos.
+            if resultados:
+                print(f"    aviso: variação {indice + 1} falhou ({erro}). "
+                      f"Seguindo com as {len(resultados)} já geradas.")
+                break
+            raise
         resultados.append(resposta.content)
 
     return resultados
@@ -260,8 +270,15 @@ def gerar_gemini(imagem_png: bytes, mascara_png: bytes, prompt: str,
     resultados: List[bytes] = []
     for indice in range(n):
         print(f"    variação {indice + 1}/{n}")
-        resposta = _com_retentativa(lambda: requests.post(
-            url, headers=cabecalhos, json=corpo, timeout=TEMPO_LIMITE))
+        try:
+            resposta = _com_retentativa(lambda: requests.post(
+                url, headers=cabecalhos, json=corpo, timeout=TEMPO_LIMITE))
+        except ErroProvedor as erro:
+            if resultados:  # mesma regra: imagem paga não se descarta
+                print(f"    aviso: variação {indice + 1} falhou ({erro}). "
+                      f"Seguindo com as {len(resultados)} já geradas.")
+                break
+            raise
         dados = resposta.json()
         imagem = _extrair_imagem_gemini(dados)
         if imagem is None:
